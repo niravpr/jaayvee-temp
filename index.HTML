@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seamless Infinite Logo Loop</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Poppins", sans-serif;
+    background: #fff;
+    min-height: 200vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  h1 {
+    font-size: 28px;
+    margin-bottom: 80px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s ease;
+  }
+
+  h1.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .logo-slider {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    /* padding: 40px 0; */
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 0.9s ease;
+  }
+
+  .logo-slider.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .logo-track {
+    display: flex;
+    width: max-content;
+    animation: scroll linear infinite;
+  }
+
+  /* animation duration will be set dynamically in JS */
+  .logo-slider:hover .logo-track {
+    animation-play-state: paused;
+  }
+
+  .logo {
+    max-width: 200px;
+    max-height: 150px;
+    width: auto;
+    height: auto;
+    margin: 0 10px;
+    opacity: 0.9;
+    filter: grayscale(100%);
+    object-fit: contain;
+    transition: transform 0.4s ease, filter 0.4s ease, opacity 0.4s ease;
+  }
+
+  .logo:hover {
+    transform: scale(1.15); 
+    opacity: 1;
+    filter: grayscale(0%) drop-shadow(4px 5px 2px rgba(0,0,0,0.25));
+  }
+
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(-1 * var(--track-width))); }
+  }
+</style>
+</head>
+<body>
+
+<h1 id="title">Our Trusted Group</h1>
+
+<div class="logo-slider" id="logoSlider">
+  <div class="logo-track" id="logoTrack">
+    <img src="img/twj-02.png" class="logo" alt="">
+    <img src="img/t-02.png" class="logo" alt="">
+    <img src="img/e-02.png" class="logo" alt="">
+    <img src="img/t-02.png" class="logo" alt="">
+    <img src="img/c.png" class="logo" alt="">
+    <img src="img/r.png" class="logo" alt="">
+  </div>
+</div>
+
+<script>
+const track = document.getElementById('logoTrack');
+const slider = document.getElementById('logoSlider');
+
+// Duplicate logos for seamless loop
+track.innerHTML += track.innerHTML;
+
+// Calculate total width of original set of logos
+function updateAnimation() {
+  const logos = Array.from(track.children);
+  const originalWidth = logos.slice(0, logos.length/2).reduce((acc, el) => acc + el.offsetWidth + parseInt(getComputedStyle(el).marginLeft) + parseInt(getComputedStyle(el).marginRight), 0);
+  track.style.setProperty('--track-width', originalWidth + 'px');
+
+  // Animation duration proportional to width (adjust speed)
+  const speed = 100; // pixels per second
+  const duration = originalWidth / speed;
+  track.style.animationDuration = duration + 's';
+}
+
+// Call on load
+window.addEventListener('load', updateAnimation);
+// Also call on resize to recalc for responsiveness
+window.addEventListener('resize', updateAnimation);
+
+// Scroll-triggered fade-in (works every time)
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    } else {
+      entry.target.classList.remove('visible');
+    }
+  });
+}, { threshold: 0.2 });
+
+observer.observe(slider);
+observer.observe(document.getElementById('title'));
+</script>
+
+</body>
+</html>
